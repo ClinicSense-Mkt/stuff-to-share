@@ -1,0 +1,83 @@
+
+<h2 class="sr-only">Histogram showing the distribution of practitioners per ClinicSense account, heavily skewed toward solo practitioners.</h2>
+<div style="display:flex;gap:12px;margin:1rem 0 1.5rem;flex-wrap:wrap;">
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;min-width:140px;flex:1;">
+    <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:4px;">Total accounts</div>
+    <div style="font-size:24px;font-weight:500;color:var(--color-text-primary);">4,657</div>
+  </div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;min-width:140px;flex:1;">
+    <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:4px;">Solo practitioners</div>
+    <div style="font-size:24px;font-weight:500;color:var(--color-text-primary);">3,639 <span style="font-size:14px;font-weight:400;color:var(--color-text-secondary);">78.1%</span></div>
+  </div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;min-width:140px;flex:1;">
+    <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:4px;">Multi-practitioner</div>
+    <div style="font-size:24px;font-weight:500;color:var(--color-text-primary);">1,018 <span style="font-size:14px;font-weight:400;color:var(--color-text-secondary);">21.9%</span></div>
+  </div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;min-width:140px;flex:1;">
+    <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:4px;">Avg practitioners</div>
+    <div style="font-size:24px;font-weight:500;color:var(--color-text-primary);">1.78</div>
+  </div>
+</div>
+
+<div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:6px;">Y-axis uses log scale to show multi-practitioner detail alongside the solo majority.</div>
+<div style="position:relative;width:100%;height:320px;">
+  <canvas id="hist" role="img" aria-label="Histogram of practitioners per account. 3,639 accounts have 1 practitioner; 429 have 2; counts decline sharply through 15+.">Distribution: 1 prac: 3639, 2: 429, 3: 152, 4: 96, 5: 81, 6: 69, 7: 41, 8: 28, 9: 32, 10: 16, 11: 15, 12: 9, 13: 11, 14: 5, 15+: 34.</canvas>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const labels = ['1','2','3','4','5','6','7','8','9','10','11','12','13','14','15+'];
+const data   = [3639, 429, 152, 96, 81, 69, 41, 28, 32, 16, 15, 9, 11, 5, 34];
+
+new Chart(document.getElementById('hist'), {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [{
+      label: 'Accounts',
+      data,
+      backgroundColor: '#1D9E75',
+      borderColor: '#0F6E56',
+      borderWidth: 0.5,
+      borderRadius: 3
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          title: ctx => ctx[0].label === '15+' ? '15+ practitioners' : ctx[0].label + ' practitioner' + (ctx[0].label === '1' ? '' : 's'),
+          label: ctx => {
+            const pct = (ctx.raw / 4657 * 100).toFixed(1);
+            return ctx.raw.toLocaleString() + ' accounts (' + pct + '%)';
+          }
+        }
+      }
+    },
+    scales: {
+      x: {
+        title: { display: true, text: 'Practitioners per account', font: { size: 12 }, color: '#888780' },
+        grid: { display: false },
+        ticks: { color: '#888780', font: { size: 12 } }
+      },
+      y: {
+        type: 'logarithmic',
+        title: { display: true, text: 'Number of accounts (log scale)', font: { size: 12 }, color: '#888780' },
+        grid: { color: 'rgba(136,135,128,0.15)' },
+        ticks: {
+          color: '#888780',
+          font: { size: 12 },
+          callback: v => {
+            if ([1,5,10,50,100,500,1000,5000].includes(v)) return v.toLocaleString();
+            return null;
+          }
+        },
+        min: 1
+      }
+    }
+  }
+});
+</script>
